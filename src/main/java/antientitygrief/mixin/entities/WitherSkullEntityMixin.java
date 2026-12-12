@@ -13,7 +13,7 @@ import org.spongepowered.asm.mixin.injection.At;
 @Mixin(WitherSkull.class)
 public class WitherSkullEntityMixin {
     @WrapOperation(method = "onHit", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/Level;explode(Lnet/minecraft/world/entity/Entity;DDDFZLnet/minecraft/world/level/Level$ExplosionInteraction;)V"))
-    private void onOnCollision(Level world, net.minecraft.world.entity.Entity entity, double x, double y, double z, float power, boolean createFire,
+    private void onOnCollision(Level world, Entity entity, double x, double y, double z, float power, boolean createFire,
                                Level.ExplosionInteraction source, Operation<Void> original) {
         // Prevent block destruction and/or fire from Ghast. Needs updating if FireballEntity is ever used elsewhere.
         if (!Configs.WITHER.canDo(Capabilities.EXPLODE_BLOCKS)) {
