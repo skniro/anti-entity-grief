@@ -1,7 +1,7 @@
 {
 	"schemaVersion": 1,
 	"id": "antientitygrief",
-	"version": "1.0.7",
+	"version": "${version}",
 	"name": "Anti Entity Grief",
 	"description": "Enable or disable griefing capabilities of all entities!",
 	"authors": [
@@ -23,8 +23,8 @@
 		"antientitygrief.mixins.json"
 	],
 	"depends": {
-		"fabricloader": ">=0.15.0",
-        "minecraft": ">=1.21.3",
+		"fabricloader": ">=0.17.0",
+        "minecraft": ">=1.21.11",
         "java": ">=21",
         "fabric-api": "*"
 	}

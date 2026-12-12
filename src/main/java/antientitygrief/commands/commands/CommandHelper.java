@@ -4,22 +4,23 @@ import antientitygrief.commands.SuggestionController;
 import antientitygrief.config.Capabilities;
 import antientitygrief.config.Configs;
 import com.mojang.brigadier.context.CommandContext;
-import net.minecraft.server.command.ServerCommandSource;
-import net.minecraft.text.Text;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
+import net.minecraft.network.chat.Component;
 
 import java.util.List;
 import java.util.function.Predicate;
 
 public class CommandHelper {
-	public static Predicate<ServerCommandSource> isOp() {
-		return source -> source.hasPermissionLevel(2);
+	public static Predicate<CommandSourceStack> isOp() {
+		return Commands.hasPermission(Commands.LEVEL_GAMEMASTERS);
 	}
 
-	public static void message(ServerCommandSource source, Text message) {
-		source.sendFeedback(() -> message, true);
+	public static void message(CommandSourceStack source, Component message) {
+		source.sendSuccess(() -> message, true);
 	}
 
-	public static void message(CommandContext<ServerCommandSource> context, Text message) {
+	public static void message(CommandContext<CommandSourceStack> context, Component message) {
 		message(context.getSource(), message);
 	}
 

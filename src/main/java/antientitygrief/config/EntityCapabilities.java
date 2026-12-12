@@ -1,12 +1,12 @@
 package antientitygrief.config;
 
 import antientitygrief.Utils;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.EntityType;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.passive.BatEntity;
-import net.minecraft.entity.passive.TurtleEntity;
-import net.minecraft.entity.mob.ZombieEntity;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ambient.Bat;
+import net.minecraft.world.entity.animal.turtle.Turtle;
+import net.minecraft.world.entity.monster.zombie.Zombie;
 
 import java.util.Map;
 import java.util.Set;
@@ -66,7 +66,7 @@ public class EntityCapabilities {
         // Only called if the entity is a living entity
 
         // From TurtleEggBlock.class: LivingEntity, except Turtle or Bat
-        if (!(entity instanceof TurtleEntity || entity instanceof BatEntity)) {
+        if (!(entity instanceof Turtle || entity instanceof Bat)) {
             this.with(TRAMPLE_EGGS);
         }
         return this;
@@ -74,7 +74,7 @@ public class EntityCapabilities {
 
     private EntityCapabilities withBreakDoor(Entity entity) {
         // Only Zombie class (and variants) have the breakdoor goal
-        if (entity instanceof ZombieEntity) {
+        if (entity instanceof Zombie) {
             this.with(Capabilities.BREAK_DOORS);
         }
         return this;

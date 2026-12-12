@@ -5,20 +5,20 @@ import antientitygrief.commands.SuggestionController;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import net.minecraft.command.CommandRegistryAccess;
-import net.minecraft.command.argument.RegistryEntryReferenceArgumentType;
-import net.minecraft.entity.EntityType;
-import net.minecraft.registry.RegistryKeys;
-import net.minecraft.registry.entry.RegistryEntry;
-import net.minecraft.server.command.CommandManager;
-import net.minecraft.server.command.ServerCommandSource;
+import net.minecraft.commands.CommandBuildContext;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.ResourceArgument;
+import net.minecraft.core.Holder;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.world.entity.EntityType;
 
 public class EntityResource {
-	public static RequiredArgumentBuilder<ServerCommandSource, RegistryEntry.Reference<EntityType<?>>> request(CommandRegistryAccess commandRegistryAccess) {
-		return CommandManager.argument("entity", RegistryEntryReferenceArgumentType.registryEntry(commandRegistryAccess, RegistryKeys.ENTITY_TYPE)).suggests(SuggestionController.ENTITY_SUGGESTIONS);
+	public static RequiredArgumentBuilder<CommandSourceStack, Holder.Reference<EntityType<?>>> request(CommandBuildContext commandRegistryAccess) {
+		return Commands.argument("entity", ResourceArgument.resource(commandRegistryAccess, Registries.ENTITY_TYPE)).suggests(SuggestionController.ENTITY_SUGGESTIONS);
 	}
 
-	public static String extract(CommandContext<ServerCommandSource> commandContext) throws CommandSyntaxException {
-		return Utils.getEntityId(RegistryEntryReferenceArgumentType.getEntityType(commandContext, "entity").value());
+	public static String extract(CommandContext<CommandSourceStack> commandContext) throws CommandSyntaxException {
+		return Utils.getEntityId(ResourceArgument.getResource(commandContext, "entity", Registries.ENTITY_TYPE).value());
 	}
 }

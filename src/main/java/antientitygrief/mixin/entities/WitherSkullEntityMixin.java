@@ -4,20 +4,20 @@ import antientitygrief.config.Capabilities;
 import antientitygrief.config.Configs;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.projectile.WitherSkullEntity;
-import net.minecraft.world.World;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.projectile.hurtingprojectile.WitherSkull;
+import net.minecraft.world.level.Level;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
-@Mixin(WitherSkullEntity.class)
+@Mixin(WitherSkull.class)
 public class WitherSkullEntityMixin {
-    @WrapOperation(method = "onCollision", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/World;createExplosion(Lnet/minecraft/entity/Entity;DDDFZLnet/minecraft/world/World$ExplosionSourceType;)V"))
-    private void onOnCollision(World world, Entity entity, double x, double y, double z, float power, boolean createFire,
-                               World.ExplosionSourceType source, Operation<Boolean> original) {
+    @WrapOperation(method = "onHit", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/Level;explode(Lnet/minecraft/world/entity/Entity;DDDFZLnet/minecraft/world/level/Level$ExplosionInteraction;)V"))
+    private void onOnCollision(Level world, net.minecraft.world.entity.Entity entity, double x, double y, double z, float power, boolean createFire,
+                               Level.ExplosionInteraction source, Operation<Void> original) {
         // Prevent block destruction and/or fire from Ghast. Needs updating if FireballEntity is ever used elsewhere.
         if (!Configs.WITHER.canDo(Capabilities.EXPLODE_BLOCKS)) {
-            source = World.ExplosionSourceType.NONE;
+            source = Level.ExplosionInteraction.NONE;
         }
 
         if(!Configs.WITHER.canDo(Capabilities.SET_FIRE)) {
@@ -25,6 +25,6 @@ public class WitherSkullEntityMixin {
             createFire = false;
         }
 
-        world.createExplosion(entity, x, y, z, power, createFire, source);
+        original.call(world, entity, x, y, z, power, createFire, source);
     }
 }

@@ -8,9 +8,9 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-@Mixin(targets = "net/minecraft/entity/mob/EndermanEntity$PickUpBlockGoal")
+@Mixin(targets = "net/minecraft/world/entity/monster/EnderMan$EndermanTakeBlockGoal")
 public class EndermanEntityTakeBlockGoalMixin {
-	@Inject(method = "canStart", at = @At("HEAD"), cancellable = true, id = AntiEntityGrief.MOD_ID + ":endermanPickup" )
+	@Inject(method = "canUse", at = @At("HEAD"), cancellable = true, id = AntiEntityGrief.MOD_ID + ":endermanPickup" )
 	private void onCanUse(CallbackInfoReturnable<Boolean> cir) {
 		// Prevent endermen from taking blocks
 		if (!Configs.ENDERMAN.canDo(Capabilities.DESTROY_BLOCKS)) {

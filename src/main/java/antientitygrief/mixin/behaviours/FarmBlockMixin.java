@@ -3,21 +3,21 @@ package antientitygrief.mixin.behaviours;
 import antientitygrief.AntiEntityGrief;
 import antientitygrief.config.Capabilities;
 import antientitygrief.config.Configs;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.entity.Entity;
-import net.minecraft.world.World;
-import net.minecraft.block.CropBlock;
-import net.minecraft.block.FarmlandBlock;
-import net.minecraft.block.BlockState;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.CropBlock;
+import net.minecraft.world.level.block.FarmBlock;
+import net.minecraft.world.level.block.state.BlockState;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-@Mixin(FarmlandBlock.class)
+@Mixin(FarmBlock.class)
 public class FarmBlockMixin {
-    @Inject(method = "setToDirt", at = @At("HEAD"), cancellable = true, id = AntiEntityGrief.MOD_ID + ":setFarmlandToDirt" )
-    private static void onSetToDirt(Entity entity, BlockState blockState, World world, BlockPos blockPos, CallbackInfo ci) {
+    @Inject(method = "turnToDirt", at = @At("HEAD"), cancellable = true, id = AntiEntityGrief.MOD_ID + ":setFarmlandToDirt" )
+    private static void onSetToDirt(Entity entity, BlockState blockState, Level world, BlockPos blockPos, CallbackInfo ci) {
         /**
          * Handle trampling of farmland and crops.
          * - FC: Normal behaviour, since destruction of farmland and crops are both allowed. Trampling farmland will turn it into dirt and the crops will be dropped.
@@ -31,7 +31,7 @@ public class FarmBlockMixin {
         }
 
         // Check block above for crop information.
-        BlockPos aboveBlockPos = blockPos.up();
+        BlockPos aboveBlockPos = blockPos.above();
         BlockState aboveBlockState = world.getBlockState(aboveBlockPos);
         boolean hasCrops = aboveBlockState.getBlock() instanceof CropBlock;
 
@@ -44,7 +44,7 @@ public class FarmBlockMixin {
         }
         else if(canTrampleCrops && hasCrops) {
             // Can't trample the farmland, but can trample crops. Destroy the crop block and drop items.
-            world.breakBlock(aboveBlockPos, true);
+            world.destroyBlock(aboveBlockPos, true);
         }
 
         // Unable to destroy the farmland.

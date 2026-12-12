@@ -3,11 +3,11 @@ package antientitygrief.mixin.behaviours;
 import antientitygrief.AntiEntityGrief;
 import antientitygrief.config.Capabilities;
 import antientitygrief.config.Configs;
-import net.minecraft.block.TurtleEggBlock;
-import net.minecraft.entity.ai.goal.StepAndDestroyBlockGoal;
-import net.minecraft.entity.EntityType;
-import net.minecraft.entity.mob.MobEntity;
-import net.minecraft.block.Block;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.goal.RemoveBlockGoal;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.TurtleEggBlock;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -15,26 +15,26 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-@Mixin(StepAndDestroyBlockGoal.class)
+@Mixin(RemoveBlockGoal.class)
 public class StepAndDestroyBlockGoalMixin {
-	@Shadow @Final private Block targetBlock;
-	@Shadow @Final private MobEntity stepAndDestroyMob;
-	@Shadow private int counter;
+	@Shadow @Final private Block blockToRemove;
+	@Shadow @Final private Mob removerMob;
+	@Shadow private int ticksSinceReachedGoal;
 
 	@Inject(method = "tick",
-			at = @At(value = "INVOKE", target = "Lnet/minecraft/world/World;removeBlock(Lnet/minecraft/util/math/BlockPos;Z)Z"),
+			at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/Level;removeBlock(Lnet/minecraft/core/BlockPos;Z)Z"),
 			cancellable = true, id = AntiEntityGrief.MOD_ID + ":targetEgg" )
 	private void onRemoveBlock(CallbackInfo ci) {
-		EntityType<?> entityType = this.stepAndDestroyMob.getType();
+		EntityType<?> entityType = this.removerMob.getType();
 
 		boolean cannotRemove = (
-			(targetBlock instanceof TurtleEggBlock && !Configs.getGriefingOption(entityType, Capabilities.TRAMPLE_EGGS)) ||
+			(blockToRemove instanceof TurtleEggBlock && !Configs.getGriefingOption(entityType, Capabilities.TRAMPLE_EGGS)) ||
 			(!Configs.getGriefingOption(entityType, Capabilities.DESTROY_BLOCKS))
 		);
 
 		if(cannotRemove) {
 			// Skip the block removal. Go to tick 2 for continuous sound.
-			this.counter = 2;
+			this.ticksSinceReachedGoal = 2;
 			ci.cancel();
 		}
 	}

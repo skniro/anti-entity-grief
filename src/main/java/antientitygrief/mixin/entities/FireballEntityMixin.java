@@ -4,26 +4,25 @@ import antientitygrief.config.Capabilities;
 import antientitygrief.config.Configs;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.EntityType;
-import net.minecraft.entity.projectile.AbstractFireballEntity;
-import net.minecraft.entity.projectile.FireballEntity;
-import net.minecraft.world.World;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.projectile.hurtingprojectile.AbstractHurtingProjectile;
+import net.minecraft.world.entity.projectile.hurtingprojectile.LargeFireball;
+import net.minecraft.world.level.Level;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Redirect;
 
 
-@Mixin(FireballEntity.class)
-public class FireballEntityMixin extends AbstractFireballEntity {
+@Mixin(LargeFireball.class)
+public class FireballEntityMixin extends AbstractHurtingProjectile {
 
-    public FireballEntityMixin(EntityType<? extends AbstractFireballEntity> entityType, World world) {
+    public FireballEntityMixin(EntityType<? extends AbstractHurtingProjectile> entityType, Level world) {
         super(entityType, world);
     }
 
-    @WrapOperation(method = "onCollision", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/World;createExplosion(Lnet/minecraft/entity/Entity;DDDFZLnet/minecraft/world/World$ExplosionSourceType;)V"))
-    private void onOnCollision(World world, Entity entity, double x, double y, double z, float power, boolean createFire,
-                               World.ExplosionSourceType source, Operation<Boolean> original) {
+    @WrapOperation(method = "onHit", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/Level;explode(Lnet/minecraft/world/entity/Entity;DDDFZLnet/minecraft/world/level/Level$ExplosionInteraction;)V"))
+    private void onOnCollision(Level world, Entity entity, double x, double y, double z, float power, boolean createFire,
+                               Level.ExplosionInteraction source, Operation<Void> original) {
         // Prevent block destruction and/or fire creation
         Entity owner = this.getOwner();
         if (owner == null) {
@@ -34,7 +33,7 @@ public class FireballEntityMixin extends AbstractFireballEntity {
         EntityType<?> ownerType = owner.getType();
 
         if (!Configs.getGriefingOption(ownerType, Capabilities.EXPLODE_BLOCKS)) {
-            source = World.ExplosionSourceType.NONE;
+            source = Level.ExplosionInteraction.NONE;
         }
 
         if(!Configs.getGriefingOption(ownerType, Capabilities.SET_FIRE)) {

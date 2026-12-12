@@ -3,13 +3,13 @@ package antientitygrief.mixin.entities;
 import antientitygrief.AntiEntityGrief;
 import antientitygrief.config.Capabilities;
 import antientitygrief.config.Configs;
-import net.minecraft.entity.passive.AllayEntity;
+import net.minecraft.world.entity.animal.allay.Allay;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-@Mixin(AllayEntity.class)
+@Mixin(Allay.class)
 public class AllayEntityMixin {
     @Inject(method = "canPickUpLoot", at = @At("HEAD"), cancellable = true, id = AntiEntityGrief.MOD_ID + ":allayPickup" )
     private void onWantsToPickUp(CallbackInfoReturnable<Boolean> cir) {

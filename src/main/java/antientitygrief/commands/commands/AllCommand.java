@@ -6,10 +6,10 @@ import antientitygrief.commands.resources.ValueResource;
 import antientitygrief.config.Configs;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.context.CommandContext;
-import net.minecraft.server.command.CommandManager;
-import net.minecraft.server.command.ServerCommandSource;
-import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
+import net.minecraft.ChatFormatting;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
+import net.minecraft.network.chat.Component;
 
 import static antientitygrief.commands.commands.CommandHelper.setEntityCapability;
 
@@ -17,14 +17,14 @@ public class AllCommand {
 	/**
 	 * Register the entityGriefingAll command for setting a capability on all entities.
 	 */
-	public static void register(CommandDispatcher<ServerCommandSource> dispatcher) {
-		dispatcher.register(CommandManager.literal("entityGriefingAll").requires(CommandHelper.isOp())
+	public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
+		dispatcher.register(Commands.literal("entityGriefingAll").requires(CommandHelper.isOp())
 				.then(CapabilityResource.requestAll()
 						.then(ValueResource.request()
 								.executes(AllCommand::set))));  // entityGriefingAll <capability> <value>
 	}
 
-	private static int set(CommandContext<ServerCommandSource> context) {
+	private static int set(CommandContext<CommandSourceStack> context) {
 		// Given a capability and value, set the capability value for all entities.
 		String capability = CapabilityResource.extract(context);
 		boolean value = ValueResource.extract(context);
@@ -33,12 +33,12 @@ public class AllCommand {
 
 		Configs.getConfigDict().keySet().forEach(id -> setEntityCapability(id, capability, value));
 		CommandHelper.message(context, (
-				Text.literal("").styled(style -> style.withColor(Formatting.GRAY))
-				.append(Text.literal("All entities").styled(style -> style.withColor(Formatting.YELLOW)))
-				.append(Text.literal(" now have "))
-				.append(Text.literal(capabilityText).styled(style -> style.withColor(Formatting.AQUA)))
-				.append(Text.literal(" set to "))
-				.append(Text.literal(value ? "true" : "false").styled(style -> style.withColor(value ? Formatting.GREEN : Formatting.RED)))
+				Component.literal("").withStyle(style -> style.withColor(ChatFormatting.GRAY))
+				.append(Component.literal("All entities").withStyle(style -> style.withColor(ChatFormatting.YELLOW)))
+				.append(Component.literal(" now have "))
+				.append(Component.literal(capabilityText).withStyle(style -> style.withColor(ChatFormatting.AQUA)))
+				.append(Component.literal(" set to "))
+				.append(Component.literal(value ? "true" : "false").withStyle(style -> style.withColor(value ? ChatFormatting.GREEN : ChatFormatting.RED)))
 		));
 
 		return 1;

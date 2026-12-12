@@ -4,19 +4,18 @@ import antientitygrief.config.Capabilities;
 import antientitygrief.config.Configs;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import net.minecraft.block.BlockState;
-import net.minecraft.registry.entry.RegistryEntry;
-import net.minecraft.world.World;
-import net.minecraft.world.event.GameEvent;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.gameevent.GameEvent;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-import net.minecraft.util.math.BlockPos;
-
-@Mixin(targets = "net/minecraft/entity/passive/TurtleEntity$LayEggGoal")
+@Mixin(targets = "net/minecraft/world/entity/animal/turtle/Turtle$TurtleLayEggGoal")
 public class TurtleEntityLayEggGoalMixin {
     /**
      * Controls if turtles can place their eggs or not. Does not exit from the 'onUse' function,
@@ -32,8 +31,8 @@ public class TurtleEntityLayEggGoalMixin {
     }
 
     @WrapOperation(method = "tick", at = @At(value = "INVOKE",
-            target = "Lnet/minecraft/world/World;setBlockState(Lnet/minecraft/util/math/BlockPos;Lnet/minecraft/block/BlockState;I)Z"))
-    private boolean redirectSetBlock(World world, BlockPos pos, BlockState state, int flags, Operation<Boolean> original) {
+            target = "Lnet/minecraft/world/level/Level;setBlock(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;I)Z"))
+    private boolean redirectSetBlock(Level world, BlockPos pos, BlockState state, int flags, Operation<Boolean> original) {
         // Handle the block change
         if (antientitygrief$canGrief) {
             return original.call(world, pos, state, flags);
@@ -42,12 +41,12 @@ public class TurtleEntityLayEggGoalMixin {
     }
 
     @WrapOperation(method = "tick", at = @At(value = "INVOKE",
-            target = "Lnet/minecraft/world/World;emitGameEvent(Lnet/minecraft/registry/entry/RegistryEntry;Lnet/minecraft/util/math/BlockPos;Lnet/minecraft/world/event/GameEvent$Emitter;)V"))
-    private void redirectGameEvent(World world, RegistryEntry<GameEvent> registryEntry, BlockPos blockPos,
-                                   GameEvent.Emitter emitter, Operation<Boolean> original) {
+            target = "Lnet/minecraft/world/level/Level;gameEvent(Lnet/minecraft/core/Holder;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/gameevent/GameEvent$Context;)V"))
+    private void redirectGameEvent(Level world, Holder<GameEvent> gameEvent, BlockPos blockPos,
+                                   GameEvent.Context context, Operation<Void> original) {
         // Handle the game event triggered by the block change
         if (antientitygrief$canGrief) {
-            original.call(world, registryEntry, blockPos, emitter);
+            original.call(world, gameEvent, blockPos, context);
         }
     }
 }

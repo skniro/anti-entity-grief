@@ -4,26 +4,26 @@ import antientitygrief.config.Capabilities;
 import antientitygrief.config.Configs;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.entity.decoration.EndCrystalEntity;
-import net.minecraft.entity.Entity;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.world.World;
-import net.minecraft.world.explosion.ExplosionBehavior;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.boss.enderdragon.EndCrystal;
+import net.minecraft.world.level.ExplosionDamageCalculator;
+import net.minecraft.world.level.Level;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
-@Mixin(EndCrystalEntity.class)
+@Mixin(EndCrystal.class)
 public class EndCrystalEntityMixin {
-    @WrapOperation(method = "damage",
+    @WrapOperation(method = "hurtServer",
             at = @At(value = "INVOKE",
-                    target = "Lnet/minecraft/server/world/ServerWorld;createExplosion(Lnet/minecraft/entity/Entity;Lnet/minecraft/entity/damage/DamageSource;Lnet/minecraft/world/explosion/ExplosionBehavior;DDDFZLnet/minecraft/world/World$ExplosionSourceType;)V"))
-    private void redirectExplode(ServerWorld world, Entity entity, DamageSource damageSource, ExplosionBehavior behaviour,
-                                 double x, double y, double z, float power, boolean createFire, World.ExplosionSourceType source,
-                                 Operation<Boolean> original) {
+                    target = "Lnet/minecraft/server/level/ServerLevel;explode(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/damagesource/DamageSource;Lnet/minecraft/world/level/ExplosionDamageCalculator;DDDFZLnet/minecraft/world/level/Level$ExplosionInteraction;)V"))
+    private void redirectExplode(ServerLevel world, Entity entity, DamageSource damageSource, ExplosionDamageCalculator behaviour,
+                                 double x, double y, double z, float power, boolean createFire, Level.ExplosionInteraction source,
+                                 Operation<Void> original) {
         // Prevent block destruction from end crystal explosion
         if (!Configs.END_CRYSTAL.canDo(Capabilities.EXPLODE_BLOCKS)) {
-            source = World.ExplosionSourceType.NONE;
+            source = Level.ExplosionInteraction.NONE;
         }
 
         if (!Configs.END_CRYSTAL.canDo(Capabilities.SET_FIRE)) {
