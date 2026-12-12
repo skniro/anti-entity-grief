@@ -23,9 +23,8 @@
 		"antientitygrief.mixins.json"
 	],
 	"depends": {
-		"fabricloader": ">=0.17.0",
-        "minecraft": ">=1.21.11",
-        "java": ">=21",
+		"fabricloader": ">=0.18.1",
+		"minecraft": "26.1.x",
         "fabric-api": "*"
 	}
 }

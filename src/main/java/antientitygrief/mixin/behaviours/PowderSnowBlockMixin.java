@@ -13,7 +13,7 @@ import org.spongepowered.asm.mixin.injection.At;
 
 @Mixin(PowderSnowBlock.class)
 public class PowderSnowBlockMixin {
-    @WrapOperation(method = "method_67681", at = @At(value = "INVOKE",
+    @WrapOperation(method = "lambda$entityInside$0", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/world/entity/Entity;mayInteract(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/core/BlockPos;)Z"))
     private static boolean redirectDestroyBlock(Entity entity, ServerLevel world, BlockPos pos, Operation<Boolean> original) {
         // Prevent burning entities from breaking powdered snow. Does not stop them from being doused.
